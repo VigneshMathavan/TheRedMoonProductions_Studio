@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' studio: data:; media-src studio:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' studio:">
+<title>Redmoon Motion Studio</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-studio" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h6"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="7" y="7" width="10" height="10" rx="2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M3 12h1M12 3v1M20 12h1M12 20v1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M6.3 17.7l-.7.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-swatch" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="12" cy="15" r="4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 13h3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.5v13l10.5-6.5z"/></symbol>
+  </svg>
+
+  <div class="lights" aria-hidden="true"></div>
+
+  <!-- opener: the reel's logo assembles in one quiet shot (moon rises behind the mountains, a line of light runs
+       along the horizon, a shine crosses the moon), then the studio slides up. About 2.4 s, once per launch; a click or key skips it -->
+  <div class="opener" id="opener" aria-hidden="true" hidden>
+    <div class="op-halo"></div>
+    <div class="op-mark">
+      <div class="op-sky"><img class="op-disc" src="img/op-disc.png" alt=""><i class="op-shine"></i></div>
+      <img class="op-mountains" src="img/op-mountains.png" alt="">
+      <i class="op-line"></i>
+      <i class="op-fill" id="opFill"></i>
+    </div>
+    <p class="op-caption">The Redmoon Productions</p>
+    <!-- a newer release, found while the opener plays: the moon steps back and the horizon becomes the download bar -->
+    <div class="op-update" id="opUpdate" role="dialog" aria-modal="true" aria-labelledby="upTitle" hidden>
+      <h2 id="upTitle"></h2>
+      <p class="up-sub" id="upSub"></p>
+      <div class="up-notes" id="upNotes"></div>
+      <p class="up-status" id="upStatus" role="status" aria-live="polite"></p>
+      <div class="up-actions"><button class="btn btn-primary" type="button" id="upGo">Update now</button><button class="btn" type="button" id="upLater">Later</button></div>
+    </div>
+  </div>
+
+  <!-- ============ the opening page: one card per project ============ -->
+  <section class="screen picker" id="picker" hidden>
+    <div class="limb" aria-hidden="true"></div>
+    <header class="topbar">
+      <span class="wordmark"><img src="img/app-icon.png" alt="" width="26" height="26"><b>Redmoon</b><em>Motion Studio</em></span>
+      <nav class="top-links" aria-label="Studio">
+        <button class="btn btn-ghost btn-small" type="button" data-go="tools"><svg class="ic"><use href="#i-tools"/></svg>Tools<span class="count" id="toolsCount" hidden></span></button>
+        <button class="btn btn-ghost btn-small" type="button" data-go="settings"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
+        <button class="icon-btn theme-btn" type="button" aria-label="Switch theme" title="Switch theme"><svg class="ic"><use href="#i-sun"/></svg></button>
+      </nav>
+    </header>
+    <div class="picker-main">
+      <p class="quiet" id="greeting"></p>
+      <h1>What are we making today?</h1>
+      <p class="page-sub" id="pickerSub"></p>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- ============ connect this PC to Claude ============ -->
+  <section class="screen connect" id="connect" hidden>
+    <div class="panel connect-card">
+      <img src="img/app-icon.png" alt="" width="72" height="72">
+      <h1>Connect this PC to Claude</h1>
+      <p class="page-sub" id="connectLede"></p>
+      <div class="rows" id="connectSteps"></div>
+      <p class="quiet small">The app never sees your password. Claude Code runs the sign-in in its own window and keeps the login on this PC.</p>
+    </div>
+  </section>
+
+  <!-- ============ a project's command center ============ -->
+  <section class="screen app" id="shell" hidden>
+    <aside class="side" aria-label="Project">
+      <div class="side-top">
+        <span class="wordmark"><img src="img/app-icon.png" alt="" width="24" height="24"><b>Redmoon</b></span>
+        <button class="icon-btn theme-btn" type="button" aria-label="Switch theme" title="Switch theme"><svg class="ic"><use href="#i-sun"/></svg></button>
+      </div>
+      <button class="switch" type="button" id="switchBtn" title="All clients">
+        <span class="mono" id="switchThumb"></span>
+        <span class="switch-text"><b id="switchName"></b><small>All clients</small></span>
+        <svg class="ic"><use href="#i-grid"/></svg>
+      </button>
+      <nav class="nav" aria-label="Sections">
+        <p class="nav-group needs-client">Client</p>
+        <button type="button" data-page="videos" class="needs-client"><svg class="ic"><use href="#i-film"/></svg>Videos<em id="videosCount" hidden></em></button>
+        <button type="button" data-page="brand" class="needs-client"><svg class="ic"><use href="#i-swatch"/></svg>Brand kit<em id="brandCount" hidden></em></button>
+        <p class="nav-group needs-video" id="navVideoLabel">Video</p>
+        <button type="button" data-page="studio" class="needs-video"><svg class="ic"><use href="#i-studio"/></svg>Studio</button>
+        <button type="button" data-page="refs" class="needs-video"><svg class="ic"><use href="#i-pin"/></svg>References<em id="refsCount" hidden></em></button>
+        <button type="button" data-page="files" class="needs-video"><svg class="ic"><use href="#i-files"/></svg>Files<em id="filesCount" hidden></em></button>
+        <button type="button" data-page="brief" class="needs-video"><svg class="ic"><use href="#i-brief"/></svg>Brief</button>
+        <p class="nav-group">Studio</p>
+        <button type="button" data-page="tools"><svg class="ic"><use href="#i-tools"/></svg>Tools<em id="toolsNav" hidden></em></button>
+        <button type="button" data-page="settings"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
+      </nav>
+      <div class="side-foot" id="sideFoot"></div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="page-head">
+        <div><h1 id="pageTitle"></h1><p class="page-sub" id="pageSub"></p></div>
+        <div class="page-actions" id="pageActions"></div>
+      </header>
+
+      <!-- Studio: what Claude made, and the conversation -->
+      <div class="page studio" id="pg-studio" hidden>
+        <section class="panel preview" aria-label="Preview">
+          <div class="frame" id="frame"></div>
+          <div class="strip" id="strip" role="listbox" aria-label="Files in the out folder" aria-orientation="horizontal"></div>
+        </section>
+        <section class="panel chat" aria-label="Claude">
+          <div class="panel-head"><h2>Claude</h2><span class="working" id="working" hidden><span class="dot" aria-hidden="true"></span>Working</span></div>
+          <div class="log" id="log" aria-live="polite"></div>
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" placeholder="Notes, answers or changes for Claude" aria-label="Message to Claude"></textarea>
+            <button class="send" type="submit" id="sendBtn" aria-label="Send" title="Send (Enter)"><svg class="ic"><use href="#i-send"/></svg></button>
+            <button class="send stop" type="button" id="stopBtn" aria-label="Stop Claude" title="Stop" hidden><svg class="ic"><use href="#i-stop"/></svg></button>
+          </form>
+        </section>
+      </div>
+
+      <div class="page" id="pg-videos" hidden><div class="cards" id="videoCards"></div></div>
+      <div class="page stack wide" id="pg-brand" hidden></div>
+      <div class="page stack wide" id="pg-refs" hidden></div>
+      <div class="page" id="pg-files" hidden><div class="files" id="files"></div></div>
+      <div class="page brief" id="pg-brief" hidden></div>
+      <div class="page" id="pg-tools" hidden><div class="stack" id="toolTable"></div></div>
+
+      <div class="page stack" id="pg-settings" hidden>
+        <section class="panel">
+          <h2>Appearance</h2>
+          <div class="row"><div class="row-text"><b>Theme</b><small>Dark keeps footage colours true while you review.</small></div>
+            <div class="seg" role="radiogroup" aria-label="Theme" id="themeSeg"><button type="button" role="radio" data-theme="dark">Dark</button><button type="button" role="radio" data-theme="light">Light</button></div></div>
+        </section>
+        <section class="panel">
+          <h2>Claude</h2>
+          <div class="row"><div class="row-text"><b>Model</b><small>Used for new conversations. Open videos restart theirs.</small></div>
+            <select id="modelSel" aria-label="Claude model"><option value="">Default for your plan</option><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></div>
+          <div class="row"><div class="row-text"><b>Account</b><small id="acctText"></small></div><button class="btn" type="button" id="resignBtn">Sign In Again</button></div>
+        </section>
+        <section class="panel">
+          <h2>Connected apps</h2>
+          <p class="quiet">Other apps on this PC can send a video its script, notes or an approval. An approval passes the same Motion Design step as the Approve button, and only the step the video is at.</p>
+          <div class="row"><div class="row-text"><b>Inbox folder</b><small class="path" id="connectPath"></small><small>The message format is in README.md in that folder.</small></div><button class="btn" type="button" id="connectBtn">Show in Explorer</button></div>
+          <div id="connectLog"></div>
+        </section>
+        <section class="panel">
+          <h2>Updates</h2>
+          <div class="row"><div class="row-text"><b id="verText"></b><small id="updText"></small></div><button class="btn" type="button" id="updBtn">Check for updates</button></div>
+          <div class="row"><div class="row-text"><b>When the app opens</b><small>New versions come from the studio's GitHub releases. Each one is checked against the Apex Digital Systems signature before it is offered.</small></div>
+            <select id="updAuto" aria-label="Check for updates when the app opens"><option value="on">Check for updates</option><option value="off">Do not check</option></select></div>
+        </section>
+        <section class="panel">
+          <h2>Storage</h2>
+          <div class="row"><div class="row-text"><b>Data folder</b><small class="path" id="dataPath"></small></div><button class="btn" type="button" id="dataBtn">Show in Explorer</button></div>
+        </section>
+        <section class="panel">
+          <h2 id="skillsText"></h2>
+          <p class="quiet">Motion Design is the rulebook. The others are techniques it draws on.</p>
+          <p class="skill-names" id="skillNames"></p>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ new project ============ -->
+  <div class="scrim" id="sheetScrim" hidden>
+    <form class="dialog" id="newForm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off">
+      <h2 id="sheetTitle">New video</h2>
+      <p class="page-sub" id="sheetSub"></p>
+      <div class="seg families" role="tablist" aria-label="Kinds of video" id="familyTabs"></div>
+      <div class="formats" role="radiogroup" aria-label="Format" id="formatList"></div>
+      <div class="form-row">
+        <label class="field"><span class="field-label" id="nameLabel">Name</span><input id="projName" maxlength="60"></label>
+        <label class="field wide" id="briefField"><span class="field-label">Brief <span class="quiet">optional</span></span><input id="projBrief" maxlength="400" placeholder="Product, audience, where it plays"></label>
+      </div>
+      <p class="form-error" id="createError" role="alert" hidden></p>
+      <div class="form-actions">
+        <span class="quiet" id="formatHint">Pick a format.</span>
+        <button class="btn btn-ghost" type="button" id="cancelNewBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="createBtn" disabled>Create video</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

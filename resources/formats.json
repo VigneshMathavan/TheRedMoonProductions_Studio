@@ -1,0 +1,69 @@
+{
+  "_note": "Format profiles. Each one fills in defaults for the Motion Design steps. A profile may add rules; it never removes one of Motion Design's.",
+  "families": [
+    {
+      "id": "brand", "name": "Brand and motion graphics",
+      "formats": [
+        { "id": "saas-ad", "name": "SaaS or app ad", "summary": "Real app screens flying through one continuous camera move.", "aspect": "16:9", "length": "8–20 s", "fps": 30, "skills": ["motion-design", "saas", "oversized-cursor", "cut-the-curve", "motionmaxxing"] },
+        { "id": "product-launch", "name": "Product launch", "summary": "Launch film for a product or feature, logo lock-up at the end.", "aspect": "16:9", "length": "15–45 s", "fps": 30, "skills": ["motion-design", "product-launch-video", "cut-the-curve", "motionmaxxing", "launch-video"] },
+        { "id": "logo-sting", "name": "Logo sting", "summary": "Short logo reveal for the start or end of videos.", "aspect": "16:9", "length": "3–6 s", "fps": 30, "skills": ["motion-design", "motion-graphics", "motionmaxxing"] },
+        { "id": "kinetic-type", "name": "Kinetic typography", "summary": "Words as the picture: quotes, manifestos, lyric lines.", "aspect": "16:9", "length": "8–30 s", "fps": 30, "skills": ["motion-design", "motion-graphics", "cut-the-curve"] },
+        { "id": "data-story", "name": "Charts and maps", "summary": "Numbers, charts or places animated so one point lands.", "aspect": "16:9", "length": "8–30 s", "fps": 30, "skills": ["motion-design", "motion-graphics", "chart-animation", "animated-infographic", "remotion-maps"], "rules": ["Every number on screen comes from data the client supplied. No invented figures."] },
+        { "id": "app-store", "name": "App Store preview", "summary": "Device-sized preview video for App Store or Google Play.", "aspect": "device", "length": "15–30 s", "fps": 30, "skills": ["motion-design", "saas"], "rules": ["Export at the exact store resolution for each device the client lists."] }
+      ]
+    },
+    {
+      "id": "explainer", "name": "Explainers",
+      "formats": [
+        { "id": "faceless", "name": "Faceless explainer", "summary": "A topic explained with type, diagrams and graphics, with voiceover.", "aspect": "16:9", "length": "30 s – 5 min", "fps": 30, "skills": ["motion-design", "faceless-explainer", "explainer-video", "sound"] },
+        { "id": "documentary", "name": "Documentary-style explainer", "summary": "Archival frames, maps and annotations in an editorial voice.", "aspect": "16:9", "length": "1–10 min", "fps": 24, "skills": ["motion-design", "vox-director"] },
+        { "id": "whiteboard", "name": "Whiteboard", "summary": "Hand-drawn lines building the explanation on a board.", "aspect": "16:9", "length": "30 s – 3 min", "fps": 30, "skills": ["motion-design", "whiteboard"] },
+        { "id": "slides", "name": "Pitch or course video", "summary": "A deck or lesson turned into a paced, narrated video.", "aspect": "16:9", "length": "1–10 min", "fps": 30, "skills": ["motion-design", "slideshow"] },
+        { "id": "code-video", "name": "Code or release video", "summary": "A code change, release or changelog explained on screen.", "aspect": "16:9", "length": "20–90 s", "fps": 30, "skills": ["motion-design", "pr-to-video"] }
+      ]
+    },
+    {
+      "id": "character", "name": "Character animation",
+      "formats": [
+        { "id": "puppet-scene", "name": "Client puppet scene", "summary": "Layered character files rigged and acted to the client's script and audio.", "aspect": "16:9", "length": "any", "fps": 30, "skills": ["motion-design", "redmoon-puppet-production"], "rules": ["Use the client's character art exactly as drawn. Generate only what is missing and say which is which.", "Lip-sync from the speech itself (Rhubarb), checked against the voice track.", "The 8–20 s length default does not apply; the script sets the length."] },
+        { "id": "anime", "name": "Anime style", "summary": "Cel-shaded characters, anime reactions, painted skies.", "aspect": "16:9", "length": "any", "fps": 24, "skills": ["motion-design", "anime-cel"] },
+        { "id": "paper", "name": "Paper cutout", "summary": "Layered paper characters and sets with real depth.", "aspect": "16:9", "length": "any", "fps": 24, "skills": ["motion-design", "paper-cutout"] },
+        { "id": "storybook", "name": "Crayon storybook", "summary": "Picture-book crayon and pencil animation for children.", "aspect": "16:9", "length": "any", "fps": 24, "skills": ["motion-design", "crayon-storybook"] },
+        { "id": "painted", "name": "Painted animation", "summary": "Brush-painted frames with a hand-made feel.", "aspect": "16:9", "length": "any", "fps": 24, "skills": ["motion-design", "painted-animation"] },
+        { "id": "pixel", "name": "Pixel art", "summary": "Pixel characters and scenes, game-style.", "aspect": "16:9", "length": "any", "fps": 24, "skills": ["motion-design", "pixel-art"] }
+      ]
+    },
+    {
+      "id": "footage", "name": "Footage editing",
+      "formats": [
+        { "id": "reel", "name": "Reel, Short or TikTok", "summary": "Vertical edit from phone or camera footage with captions and graphics.", "aspect": "9:16", "length": "15–90 s", "fps": 30, "skills": ["motion-design", "reels", "shorts", "embedded-captions"], "rules": ["The strongest line lands in the first 3 seconds.", "Graphics stay below the chin; nothing covers the face."] },
+        { "id": "youtube", "name": "YouTube video", "summary": "Long-form edit with chapters, graphics and a thumbnail.", "aspect": "16:9", "length": "any", "fps": 30, "skills": ["motion-design", "youtube", "talking-head-recut", "lower-thirds", "talking-head-b-roll"] },
+        { "id": "talking-head", "name": "Talking head or podcast clip", "summary": "Cut the takes, tighten the pauses, add captions and emphasis.", "aspect": "16:9 or 9:16", "length": "any", "fps": 30, "skills": ["motion-design", "talking-head-recut", "ghost-editor", "embedded-captions"] },
+        { "id": "promo-footage", "name": "Promo from footage", "summary": "Real estate, construction, events or products cut to music.", "aspect": "16:9 or 9:16", "length": "15–60 s", "fps": 30, "skills": ["motion-design", "reels", "music-to-video"] }
+      ]
+    },
+    {
+      "id": "threed", "name": "3D",
+      "formats": [
+        { "id": "product-film", "name": "3D product film", "summary": "Studio-lit product turning in light, macro moves, titles.", "aspect": "16:9", "length": "10–30 s", "fps": 30, "skills": ["motion-design", "blender-product-film"] },
+        { "id": "camera-arc", "name": "3D camera move from a shot", "summary": "Turn a flat shot into a slow orbit with real depth.", "aspect": "16:9 or 9:16", "length": "3–10 s", "fps": 30, "skills": ["motion-design", "camera-arc"] },
+        { "id": "abstract", "name": "Abstract 3D loop", "summary": "Shapes, light and particles for backgrounds and openers.", "aspect": "16:9", "length": "5–20 s", "fps": 30, "skills": ["motion-design", "threejs-animation", "particle-system", "shader-glsl"] }
+      ]
+    },
+    {
+      "id": "music", "name": "Music",
+      "formats": [
+        { "id": "music-video", "name": "Music video", "summary": "Picture cut and moved to the song's beats and sections.", "aspect": "16:9", "length": "song", "fps": 24, "skills": ["motion-design", "music-to-video"] },
+        { "id": "lyric", "name": "Lyric video", "summary": "Lyrics timed to the vocal, set in the brand's type.", "aspect": "16:9", "length": "song", "fps": 30, "skills": ["motion-design", "music-to-video", "motion-graphics"], "rules": ["Lyrics come from the client; never written or reproduced from elsewhere."] },
+        { "id": "visualiser", "name": "Audio visualiser", "summary": "Picture that reacts to the track: particles, shapes, light.", "aspect": "16:9", "length": "song", "fps": 30, "skills": ["motion-design", "particle-system", "shader-glsl"] }
+      ]
+    },
+    {
+      "id": "finishing", "name": "Captions and finishing",
+      "formats": [
+        { "id": "captions", "name": "Captions for a video", "summary": "Plain or styled captions on an existing video, plus subtitle files.", "aspect": "same as source", "length": "same as source", "fps": 30, "skills": ["motion-design", "embedded-captions", "captions-overlay"] },
+        { "id": "restyle", "name": "Copy a reference style", "summary": "An original video in the style of a reference the client shares.", "aspect": "any", "length": "any", "fps": 30, "skills": ["motion-design", "video-clone", "style-sampling"], "rules": ["Original work only: no characters, art, music or levels taken from the reference."] }
+      ]
+    }
+  ]
+}

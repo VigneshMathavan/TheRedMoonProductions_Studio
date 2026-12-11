@@ -1,0 +1,339 @@
+{
+  "_note": "Every tool comes from its official project page. 'bin' is the folder put on PATH for Claude; 'check' is a file that must exist once installed.",
+  "tools": [
+    {
+      "id": "node",
+      "name": "Node.js 24 + HyperFrames",
+      "group": "Core",
+      "purpose": "Runs the video scripts, npm and npx, with the HyperFrames renderer already installed.",
+      "source": "nodejs.org, npmjs.com",
+      "sizeMB": 260,
+      "steps": [
+        {
+          "download": "https://nodejs.org/dist/v24.22.1/node-v24.22.1-win-x64.zip",
+          "file": "node.zip"
+        },
+        {
+          "unzip": "node.zip",
+          "flatten": true
+        },
+        {
+          "run": [
+            "node.exe",
+            "node_modules/npm/bin/npm-cli.js",
+            "install",
+            "-g",
+            "--prefix",
+            "globals",
+            "hyperframes",
+            "gsap",
+            "--allow-scripts=esbuild",
+            "--no-fund",
+            "--no-audit"
+          ]
+        },
+        {
+          "copyResource": "hfroot",
+          "to": "hfroot"
+        },
+        {
+          "copy": "globals/node_modules/gsap",
+          "to": "hfroot/node_modules/gsap"
+        }
+      ],
+      "bin": ".",
+      "extraBin": [
+        "globals"
+      ],
+      "env": {
+        "npm_config_prefix": "globals",
+        "HYPERFRAMES_ROOT": "hfroot"
+      },
+      "set": {
+        "HYPERFRAMES_NO_TELEMETRY": "1",
+        "HYPERFRAMES_NO_UPDATE_CHECK": "1",
+        "DO_NOT_TRACK": "1"
+      },
+      "check": "globals/node_modules/hyperframes/package.json"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "group": "Core",
+      "purpose": "Encodes every video, mixes sound, stabilises footage, checks loudness.",
+      "source": "github.com/BtbN/FFmpeg-Builds",
+      "sizeMB": 197,
+      "steps": [
+        {
+          "download": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+          "file": "ffmpeg.zip"
+        },
+        {
+          "unzip": "ffmpeg.zip",
+          "flatten": true
+        }
+      ],
+      "bin": "bin",
+      "check": "bin/ffmpeg.exe"
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome for Testing",
+      "group": "Core",
+      "purpose": "Draws each frame of a Motion Design page for the 4K render.",
+      "source": "googlechromelabs.github.io/chrome-for-testing",
+      "sizeMB": 170,
+      "steps": [
+        {
+          "download": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/win64/chrome-win64.zip",
+          "file": "chrome.zip"
+        },
+        {
+          "unzip": "chrome.zip",
+          "flatten": true
+        }
+      ],
+      "env": {
+        "CHROME": "chrome.exe",
+        "HYPERFRAMES_BROWSER_PATH": "chrome.exe",
+        "PUPPETEER_EXECUTABLE_PATH": "chrome.exe",
+        "CHROME_PATH": "chrome.exe"
+      },
+      "check": "chrome.exe"
+    },
+    {
+      "id": "python",
+      "name": "Python 3.12",
+      "group": "Core",
+      "purpose": "Runs the contact sheets, sound mix, lip-sync, transcription, beat detection and background-removal scripts.",
+      "source": "python.org",
+      "sizeMB": 1000,
+      "steps": [
+        {
+          "download": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+          "file": "python.zip"
+        },
+        {
+          "unzip": "python.zip"
+        },
+        {
+          "enableSite": "python312._pth"
+        },
+        {
+          "download": "https://bootstrap.pypa.io/get-pip.py",
+          "file": "get-pip.py"
+        },
+        {
+          "run": [
+            "python.exe",
+            "get-pip.py",
+            "--no-warn-script-location"
+          ]
+        },
+        {
+          "run": [
+            "python.exe",
+            "-m",
+            "pip",
+            "install",
+            "--no-warn-script-location",
+            "pillow",
+            "numpy",
+            "scipy",
+            "opencv-python-headless",
+            "soundfile",
+            "faster-whisper",
+            "pymupdf",
+            "librosa",
+            "onnxruntime",
+            "rembg[cpu]",
+            "moderngl",
+            "huggingface_hub",
+            "fonttools",
+            "brotli",
+            "av<19"
+          ]
+        },
+        {
+          "pth": "Lib/site-packages/redmoon-extras.pth"
+        }
+      ],
+      "bin": ".",
+      "extraBin": [
+        "Scripts"
+      ],
+      "check": "Lib/site-packages/faster_whisper/__init__.py",
+      "set": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    {
+      "id": "rhubarb",
+      "name": "Rhubarb Lip Sync",
+      "group": "Characters",
+      "purpose": "Mouth shapes from the actual speech sounds for character dialogue.",
+      "source": "github.com/DanielSWolf/rhubarb-lip-sync",
+      "sizeMB": 84,
+      "steps": [
+        {
+          "download": "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Windows.zip",
+          "file": "rhubarb.zip"
+        },
+        {
+          "unzip": "rhubarb.zip",
+          "flatten": true
+        }
+      ],
+      "bin": ".",
+      "check": "rhubarb.exe"
+    },
+    {
+      "id": "piper",
+      "name": "Piper voice",
+      "group": "Sound",
+      "purpose": "Local voiceover for explainers and ads. English voice included.",
+      "source": "github.com/rhasspy/piper",
+      "sizeMB": 85,
+      "steps": [
+        {
+          "download": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
+          "file": "piper.zip"
+        },
+        {
+          "unzip": "piper.zip",
+          "flatten": true
+        },
+        {
+          "download": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+          "file": "voices/en_US-lessac-medium.onnx"
+        },
+        {
+          "download": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+          "file": "voices/en_US-lessac-medium.onnx.json"
+        }
+      ],
+      "bin": ".",
+      "env": {
+        "PIPER_VOICES": "voices"
+      },
+      "check": "piper.exe"
+    },
+    {
+      "id": "realesrgan",
+      "name": "Real-ESRGAN",
+      "group": "Footage",
+      "purpose": "Upscales small client art and low-resolution footage on the graphics card.",
+      "source": "github.com/xinntao/Real-ESRGAN",
+      "sizeMB": 44,
+      "steps": [
+        {
+          "download": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip",
+          "file": "realesrgan.zip"
+        },
+        {
+          "unzip": "realesrgan.zip",
+          "flatten": true
+        }
+      ],
+      "bin": ".",
+      "check": "realesrgan-ncnn-vulkan.exe"
+    },
+    {
+      "id": "rife",
+      "name": "RIFE",
+      "group": "Footage",
+      "purpose": "Smooth slow motion and in-between frames on the graphics card.",
+      "source": "github.com/nihui/rife-ncnn-vulkan",
+      "sizeMB": 412,
+      "steps": [
+        {
+          "download": "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-windows.zip",
+          "file": "rife.zip"
+        },
+        {
+          "unzip": "rife.zip",
+          "flatten": true
+        }
+      ],
+      "bin": ".",
+      "check": "rife-ncnn-vulkan.exe"
+    },
+    {
+      "id": "ai-extras",
+      "name": "AI extras (PyTorch)",
+      "group": "Footage",
+      "needs": [
+        "python"
+      ],
+      "purpose": "Optional. PyTorch for BiRefNet portrait cut-outs in the talking-head editor. rembg cut-outs and ffmpeg voice clean-up work without it.",
+      "source": "pytorch.org, pypi.org",
+      "sizeMB": 1400,
+      "steps": [
+        {
+          "run": [
+            "@python/python.exe",
+            "-m",
+            "pip",
+            "install",
+            "--no-warn-script-location",
+            "--target",
+            "site",
+            "--index-url",
+            "https://download.pytorch.org/whl/cpu",
+            "--extra-index-url",
+            "https://pypi.org/simple",
+            "torch",
+            "torchvision",
+            "torchaudio",
+            "transformers",
+            "timm",
+            "kornia",
+            "einops"
+          ]
+        }
+      ],
+      "env": {
+        "REDMOON_PY_EXTRAS": "site"
+      },
+      "check": "site/torch/__init__.py"
+    },
+    {
+      "id": "blender",
+      "name": "Blender 5.3",
+      "group": "3D",
+      "purpose": "Renders the 3D product films and 3D scenes.",
+      "source": "blender.org",
+      "sizeMB": 1100,
+      "steps": [
+        {
+          "download": "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.zip",
+          "file": "blender.zip"
+        },
+        {
+          "unzip": "blender.zip",
+          "flatten": true
+        },
+        {
+          "run": [
+            "5.3/python/bin/python.exe",
+            "-m",
+            "ensurepip"
+          ]
+        },
+        {
+          "run": [
+            "5.3/python/bin/python.exe",
+            "-m",
+            "pip",
+            "install",
+            "--no-warn-script-location",
+            "pillow"
+          ]
+        }
+      ],
+      "bin": ".",
+      "check": "5.3/python/lib/site-packages/PIL/__init__.py"
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Ink2" Color="#E6CFD2"/>
+    <SolidColorBrush x:Key="Ink3" Color="#D3B9BD"/>
+    <SolidColorBrush x:Key="Acc" Color="#FF9FAB"/>
+
+    <!-- main action: solid white, like the app's primary button -->
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="#1A0609"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Height" Value="46"/>
+      <Setter Property="Padding" Value="26,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Ring" CornerRadius="15" BorderBrush="#FF9FAB" BorderThickness="2" Margin="-4" Opacity="0"/>
+              <Border x:Name="Bg" CornerRadius="12" Background="#FFFFFF" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Opacity" Value="0.88"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Opacity" Value="0.75"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bg" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- second action: outlined -->
+    <Style x:Key="Secondary" TargetType="Button" BasedOn="{StaticResource Primary}">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Ring" CornerRadius="15" BorderBrush="#FF9FAB" BorderThickness="2" Margin="-4" Opacity="0"/>
+              <Border x:Name="Bg" CornerRadius="12" Background="#0AFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#22FFFFFF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Background" Value="#33FFFFFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Opacity" Value="1"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- small text action, for "Change" -->
+    <Style x:Key="Link" TargetType="Button">
+      <Setter Property="Foreground" Value="#FF9FAB"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bg" CornerRadius="8" Padding="10,6" Background="Transparent" BorderBrush="#FF9FAB" BorderThickness="0">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#1AFFFFFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bg" Property="BorderThickness" Value="2"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- window close -->
+    <Style x:Key="Close" TargetType="Button">
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bg" CornerRadius="10" Background="Transparent" BorderBrush="#FF9FAB" BorderThickness="0">
+              <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#E6CFD2" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#22FFFFFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bg" Property="BorderThickness" Value="2"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Title" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="34"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Body" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Foreground" Value="#E6CFD2"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="23"/>
+    </Style>
+  </Grid.Resources>
+
+  <Border x:Name="Frame" Margin="28" CornerRadius="20" Background="#0C0507" BorderBrush="#2EFFFFFF" BorderThickness="1">
+    <Border.Effect><DropShadowEffect BlurRadius="44" ShadowDepth="12" Direction="270" Opacity="0.6" Color="#000000"/></Border.Effect>
+    <Grid x:Name="Root">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="430"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- the studio's red light, low in the frame like the app's background -->
+      <Ellipse Grid.ColumnSpan="2" Width="900" Height="900" Margin="-420,-120,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#2E6A0D1B" Offset="0"/><GradientStop Color="#006A0D1B" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+      </Ellipse>
+      <Ellipse Grid.ColumnSpan="2" Width="1200" Height="700" Margin="-150,0,-150,-460" VerticalAlignment="Bottom" IsHitTestVisible="False">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#3A7C1424" Offset="0"/><GradientStop Color="#007C1424" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+      </Ellipse>
+
+      <!-- the opener, as one shot: halo, the moon rising behind the mountains, the line of light, the caption.
+           The line of light is also the progress bar while installing. -->
+      <Canvas x:Name="Stage" Grid.Column="0" Width="430" Height="552" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False">
+        <Ellipse x:Name="Halo" Canvas.Left="-45" Canvas.Top="-30" Width="520" Height="520" Opacity="0" RenderTransformOrigin="0.5,0.5">
+          <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#40BF0200" Offset="0"/><GradientStop Color="#12BF0200" Offset="0.55"/><GradientStop Color="#00BF0200" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+          <Ellipse.RenderTransform><ScaleTransform x:Name="HaloScale" ScaleX="0.7" ScaleY="0.7"/></Ellipse.RenderTransform>
+        </Ellipse>
+        <Canvas x:Name="Sky" Canvas.Left="35" Canvas.Top="110" Width="360" Height="225" ClipToBounds="True">
+          <Image x:Name="Disc" Width="360" Height="225" Stretch="Uniform" Opacity="0">
+            <Image.RenderTransform><TranslateTransform x:Name="DiscMove" Y="120"/></Image.RenderTransform>
+          </Image>
+        </Canvas>
+        <Image x:Name="Mountains" Canvas.Left="35" Canvas.Top="110" Width="360" Height="225" Stretch="Uniform" Opacity="0"/>
+        <Rectangle x:Name="Line" Canvas.Left="15" Canvas.Top="334" Width="400" Height="1.2" RenderTransformOrigin="0.5,0.5">
+          <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#00FF7869" Offset="0"/><GradientStop Color="#FFFFD6CD" Offset="0.5"/><GradientStop Color="#00FF7869" Offset="1"/>
+            </LinearGradientBrush>
+          </Rectangle.Fill>
+          <Rectangle.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#FF3C32" Opacity="0.8"/></Rectangle.Effect>
+          <Rectangle.RenderTransform><ScaleTransform x:Name="LineScale" ScaleX="0"/></Rectangle.RenderTransform>
+        </Rectangle>
+        <Rectangle x:Name="Fill" Canvas.Left="15" Canvas.Top="333.4" Width="0" Height="2.4" RadiusX="1.2" RadiusY="1.2" Opacity="0">
+          <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#33FF7869" Offset="0"/><GradientStop Color="#FFFFE2DA" Offset="1"/>
+            </LinearGradientBrush>
+          </Rectangle.Fill>
+          <Rectangle.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="#FF3C32" Opacity="1"/></Rectangle.Effect>
+        </Rectangle>
+        <Ellipse x:Name="Spark" Canvas.Left="12" Canvas.Top="331" Width="7" Height="7" Fill="#FFF3EE" Opacity="0">
+          <Ellipse.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="0" Color="#FF5A4A" Opacity="1"/></Ellipse.Effect>
+        </Ellipse>
+        <Image x:Name="Caption" Canvas.Top="362" Height="20" Opacity="0"/>
+      </Canvas>
+
+      <!-- content -->
+      <Grid x:Name="Content" Grid.Column="1" Margin="8,0,60,0" VerticalAlignment="Center" Opacity="0">
+        <Grid.RenderTransform><TranslateTransform x:Name="ContentMove" Y="14"/></Grid.RenderTransform>
+
+        <StackPanel x:Name="Welcome">
+          <TextBlock x:Name="WTitle" Style="{StaticResource Title}" Text="Redmoon Motion Studio"/>
+          <TextBlock x:Name="WVersion" FontSize="13" Foreground="{StaticResource Ink3}" Margin="2,6,0,0"/>
+          <TextBlock Style="{StaticResource Body}" Margin="0,24,0,0" Text="Claude takes every video through the Motion Design steps with you, from the brief to the final render, one approval at a time."/>
+          <TextBlock x:Name="WNote" Style="{StaticResource Body}" Margin="0,12,0,0"/>
+          <Border Margin="0,26,0,0" CornerRadius="14" Background="#0DFFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="16,13,8,13">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock x:Name="WDirLabel" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink3}" Text="Install to"/>
+                <TextBlock x:Name="WDir" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="#FFFFFF" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock x:Name="WSpace" FontSize="12.5" Foreground="{StaticResource Ink3}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <Button x:Name="WChange" Grid.Column="1" Style="{StaticResource Link}" Content="Change" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </Grid>
+          </Border>
+          <TextBlock x:Name="WError" FontSize="13.5" Foreground="#FFB3BB" TextWrapping="Wrap" Margin="2,12,0,0" Visibility="Collapsed"/>
+          <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+            <Button x:Name="WGo" Style="{StaticResource Primary}" Content="Install" IsDefault="True"/>
+            <Button x:Name="WCancel" Style="{StaticResource Secondary}" Content="Cancel" Margin="12,0,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="Working" Visibility="Collapsed">
+          <TextBlock x:Name="KTitle" Style="{StaticResource Title}" Text="Installing"/>
+          <TextBlock x:Name="KPhase" Style="{StaticResource Body}" Margin="0,10,0,0"/>
+          <TextBlock x:Name="KPercent" FontSize="64" FontWeight="Bold" Foreground="#FFFFFF" Margin="-3,26,0,0" Text="0%"/>
+          <TextBlock x:Name="KNote" FontSize="13" Foreground="{StaticResource Ink3}" TextWrapping="Wrap" Margin="2,10,0,0"/>
+        </StackPanel>
+
+        <StackPanel x:Name="Msg" Visibility="Collapsed">
+          <TextBlock x:Name="MTitle" Style="{StaticResource Title}"/>
+          <TextBlock x:Name="MBody" Style="{StaticResource Body}" Margin="0,18,0,0"/>
+          <TextBlock x:Name="MDetail" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{StaticResource Ink3}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
+          <StackPanel Orientation="Horizontal" Margin="0,30,0,0">
+            <Button x:Name="MPrimary" Style="{StaticResource Primary}" IsDefault="True"/>
+            <Button x:Name="MSecondary" Style="{StaticResource Secondary}" Margin="12,0,0,0"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <Button x:Name="CloseBtn" Grid.Column="1" Style="{StaticResource Close}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" ToolTip="Close"/>
+    </Grid>
+  </Border>
+</Grid>

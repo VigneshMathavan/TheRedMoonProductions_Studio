@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+skills/
+release/
+engine-res/
+release-notes.md
+*.log
+*.pfx

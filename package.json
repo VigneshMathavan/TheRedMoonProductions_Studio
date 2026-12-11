@@ -1,0 +1,73 @@
+{
+  "name": "redmoon-motion-studio",
+  "productName": "Redmoon Motion Studio",
+  "version": "0.2.0",
+  "description": "Redmoon Motion Studio: every kind of video, made with Claude under the Motion Design skill.",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "skills": "node build/bundle-skills.mjs",
+    "pack": "node build/bundle-skills.mjs && electron-builder --dir",
+    "dist:installer": "electron-builder --win dir && node scripts/build-setup.cjs",
+    "engine": "node scripts/bundle-engine.cjs",
+    "dist:installer:signed": "electron-builder --win dir && node scripts/build-setup.cjs --sign",
+    "release": "node scripts/release.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.redmoon.motionstudio",
+    "productName": "Redmoon Motion Studio",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "build/icon.ico",
+      "build/apex-digital-systems.cer",
+      "main.cjs",
+      "preload.cjs",
+      "lib/**",
+      "ui/**",
+      "resources/**",
+      "skills/**",
+      "vendor-skills/SOURCES.md",
+      "DESIGN.md",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "extraResources": [
+      {
+        "from": "data/tools",
+        "to": "tools",
+        "filter": [
+          "**/*",
+          "!_bin/**",
+          "!**/*.part",
+          "!blender/**",
+          "!ai-extras/**",
+          "!**/__pycache__/**",
+          "!**/debug.log"
+        ]
+      },
+      {
+        "from": "engine-res",
+        "to": ".",
+        "filter": [
+          "engine/**/*"
+        ]
+      }
+    ],
+    "copyright": "Copyright Apex Digital Systems"
+  },
+  "author": "Apex Digital Systems"
+}
