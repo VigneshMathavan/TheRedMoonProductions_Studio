@@ -11,6 +11,7 @@ const claude = require('./lib/claude.cjs');
 const projects = require('./lib/projects.cjs');
 const connect = require('./lib/connect.cjs');
 const updater = require('./lib/updater.cjs');
+const kronos = require('./lib/kronos.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'studio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -70,6 +71,7 @@ function session(slug) {
         const msg = /not logged in|login|auth/i.test(err) ? 'Claude is signed out on this PC. Sign in again from the sidebar.' : (err || `Claude stopped (code ${code}).`);
         projects.appendLog(slug, { role: 'error', text: msg });
         send('claude:event', { slug, kind: 'error', text: msg });
+        setTimeout(() => kronos.turnEnded(slug, { error: msg }), 0);
       }
       entry.busy = false; send('claude:event', { slug, kind: 'busy', busy: false });
     },
@@ -105,6 +107,8 @@ function onClaudeEvent(slug, entry, ev) {
     }
     if (ev.is_error) { const e = { role: 'error', text: ev.result || 'Claude could not finish this turn.' }; projects.appendLog(slug, e); send('claude:event', { slug, kind: 'message', entry: e }); }
     send('claude:event', { slug, kind: 'busy', busy: false });
+    // Kronos jobs run with no person in the loop: the link passes the step or delivers the video.
+    setTimeout(() => kronos.turnEnded(slug, { error: ev.is_error ? (ev.result || 'Claude could not finish this turn.') : null }), 0);
     return;
   }
   if (ev.type === 'app_error') { const e = { role: 'error', text: ev.message }; projects.appendLog(slug, e); send('claude:event', { slug, kind: 'message', entry: e }); }
@@ -166,7 +170,7 @@ const fileURL = f => f ? 'studio://file/' + encodeURIComponent(f) : null;
 const latest = slugs => { let img = null, vid = null, n = 0;
   for (const s of slugs) for (const o of projects.outputs(s)) { n++; if (o.kind === 'image' && (!img || o.mtime > img.mtime)) img = o; if (o.kind === 'video' && (!vid || o.mtime > vid.mtime)) vid = o; }
   return { poster: img ? fileURL(img.path) + '?v=' + Math.round(img.mtime) : null, trailer: vid ? fileURL(vid.path) + '?v=' + Math.round(vid.mtime) : null, files: n }; };
-const videoCard = v => ({ ...v, ...latest([v.slug]), refs: (r => r.files.length + r.items.length)(projects.references(v.slug)) });
+const videoCard = v => ({ ...v, ...latest([v.slug]), kronos: kronos.kronosOf(v.slug), refs: (r => r.files.length + r.items.length)(projects.references(v.slug)) });
 /** A client with no renders yet shows its own brand: a brand kit image named like a logo, otherwise the newest brand image. */
 function brandPoster(client) {
   const imgs = projects.brandFiles(client).filter(f => f.kind === 'image');
@@ -201,11 +205,16 @@ handle('videos:create', opts => { const meta = projects.create(opts); startVideo
 handle('projects:open', slug => { const meta = projects.get(slug); if (!meta) throw new Error('This video folder is missing or damaged'); watchOutputs(slug); return { meta, log: projects.readLog(slug), busy: !!sessions.get(slug)?.busy }; });
 
 /** The one way a Motion Design gate is passed: the Approve button and connected apps both come through here. */
-function approveVideo(slug, { from, by, comment } = {}) {
+function approveVideo(slug, { from, by, comment, auto } = {}) {
   const meta = projects.get(slug); const steps = projects.STEPS;
   const done = steps[meta.step], next = steps[meta.step + 1];
   if (!next) throw new Error('This video is already at its last step');
   meta.step += 1; projects.save(meta);
+  if (auto) {
+    say(slug, `[Passed automatically] Step ${meta.step - 1} (${done}) is passed: this is a Kronos Digital job and nobody reviews the steps. If you asked anything, take the option Motion Design recommends and say what you chose. Go ahead with Step ${meta.step}: ${next}, and finish it without stopping to ask.`, `${done} passed automatically (Kronos job)`);
+    send('project:step', { slug, step: meta.step });
+    return meta;
+  }
   const who = from ? `in ${from}${by ? ` by ${by}` : ''}` : 'with the Approve button';
   say(slug, `[Approved] The user approved Step ${meta.step - 1} (${done}) ${who}.${comment ? ` Their comment: ${comment}` : ''} Go ahead with Step ${meta.step}: ${next}.`,
     from ? `Approved ${done} in ${from}${by ? ` (${by})` : ''}` : `Approved ${done}`);
@@ -213,6 +222,12 @@ function approveVideo(slug, { from, by, comment } = {}) {
   return meta;
 }
 handle('projects:approve', slug => approveVideo(slug));
+function logNote(slug, text) { const e = { role: 'note', text }; projects.appendLog(slug, e); send('claude:event', { slug, kind: 'message', entry: e }); }
+
+// ---------------------------------------------------------------- Kronos Digital (see lib/kronos.cjs)
+handle('kronos:view', () => kronos.view());
+handle('kronos:save', patch => kronos.saveConf(patch));
+handle('kronos:check', async () => { await kronos.poll(); return kronos.view(); });
 
 // ---------------------------------------------------------------- connected apps (see lib/connect.cjs)
 const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
@@ -290,6 +305,12 @@ if (process.argv.includes('--install-tools')) {
     handle: fromApp,
     isBusy: m => { try { const v = findVideo(m).video; return !!(v && sessions.get(v.slug)?.busy); } catch { return false; } },
     onActivity: e => send('connect:activity', e),
+  });
+  kronos.start({
+    projects, send, settings, startVideo, say, stop: slug => { const e = sessions.get(slug); if (e) { e.s.stop(); sessions.delete(slug); } },
+    saveSettings: patch => writeJSON(P.settings, { ...settings(), ...patch }),
+    approve: slug => approveVideo(slug, { from: 'Kronos Digital', auto: true }),
+    busy: slug => !!sessions.get(slug)?.busy, log: logNote, ffEnv: () => tools.env(),
   });
 });
 app.on('window-all-closed', () => { for (const e of sessions.values()) e.s.stop(); app.quit(); });

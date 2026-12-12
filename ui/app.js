@@ -214,6 +214,7 @@ async function approve() {
 }
 
 // ------------------------------------------------------------------ client: videos and brand kit
+const KRO_CHIP = { making: 'making', delivering: 'sending', delivered: 'delivered', failed: 'could not make', stopped: 'stopped', changed: 'restarting' };
 function renderVideos() {
   const box = $('videoCards'); box.replaceChildren();
   S.videos.forEach((v, i) => {
@@ -221,6 +222,7 @@ function renderVideos() {
       el('span', { class: v.poster ? 'poster' : 'poster empty', bg: v.poster }),
       el('h3', { text: v.name }), el('span', { class: 'sub', text: `${v.format} · ${v.family}` }),
       el('span', { class: 'chips' }, el('span', { class: 'chip', text: stepLabel(v.step) }),
+        v.kronos ? el('span', { class: 'chip', text: `Kronos${v.kronos.round > 1 ? `, round ${v.kronos.round}` : ''}: ${KRO_CHIP[v.kronos.status] || v.kronos.status}` }) : null,
         v.refs ? el('span', { class: 'chip', text: plural(v.refs, 'reference', 'references') }) : null,
         v.files ? el('span', { class: 'chip', text: plural(v.files, 'file', 'files') }) : null, el('span', { class: 'chip', text: ago(v.updated) })));
     card.style.animationDelay = `${Math.min(i, 8) * 60}ms`;
@@ -537,6 +539,7 @@ function renderSettings() {
   $('skillNames').textContent = S.info.skills.join(', ');
   renderUpdates();
   renderConnectApps();
+  renderKronos();
 }
 async function renderConnectApps() {
   const box = $('connectLog'); box.replaceChildren();
@@ -550,6 +553,57 @@ async function renderConnectApps() {
   } catch (e) { box.append(el('p', { class: 'msg-error', role: 'alert', text: 'Could not read the connected apps folder: ' + e.message })); }
 }
 $('connectBtn').addEventListener('click', () => studio.connect.reveal());
+
+// ------------------------------------------------------------------ Kronos Digital
+const KRO_STATE = {
+  making: 'Making', delivering: 'Sending to Kronos', delivered: 'Delivered, Kronos is checking it', failed: 'Kronos was told it could not be made',
+  stopped: 'Stopped', changed: 'Script changed, taking it again',
+};
+let KRO = null;
+function kronosStatusText(k) {
+  const s = k.status || {};
+  if (!k.on) return 'Off. Kronos keeps its scripts until this is on.';
+  if (s.state === 'ok') return `Connected. ${s.waiting ? plural(s.waiting, 'piece', 'pieces') + ' waiting in Kronos.' : 'Nothing waiting in Kronos.'}`;
+  if (s.state === 'checking') return 'Checking Kronos.';
+  return s.error || 'Not connected yet.';
+}
+function renderKronos(k = KRO) {
+  if (!k) { studio.kronos.view().then(v => { KRO = v; if (v) renderKronos(v); }).catch(() => {}); return; }
+  $('kroOn').value = k.on ? 'on' : 'off';
+  if (document.activeElement !== $('kroUrl')) $('kroUrl').value = k.url;
+  $('kroKey').placeholder = k.hasKey ? 'A key is saved. Paste a new one to replace it' : 'Paste the key from Kronos';
+  const st = $('kroStatus'); st.textContent = kronosStatusText(k); st.classList.toggle('err', k.on && !['ok', 'checking'].includes(k.status?.state));
+  $('kroHook').textContent = k.hook;
+  const box = $('kroJobs'); box.replaceChildren();
+  if (!k.jobs.length) { box.append(el('div', { class: 'row' }, el('div', { class: 'row-text' }, el('b', { text: 'No Kronos work yet' }), el('small', { text: k.on ? 'Pieces appear here when Redmoon takes them, with each step until Kronos has the video.' : 'Turn this on and add the key to start taking work.' })))); return; }
+  for (const j of k.jobs) {
+    const step = j.status === 'making' && j.step != null ? `, Step ${j.step} of 7: ${S.info.steps[j.step]}` : '';
+    box.append(el('div', { class: 'row' }, el('div', { class: 'row-text' },
+      el('b', { text: `${j.title || 'A piece'} for ${j.company || 'a company'}${j.round > 1 ? `, round ${j.round}` : ''}` }),
+      el('small', { class: j.status === 'failed' ? 'err' : '', text: `${KRO_STATE[j.status] || j.status}${step}${j.error && j.status !== 'delivered' ? `. ${j.error}` : ''}` })),
+      el('span', { class: 'size', text: ago(j.at) })));
+  }
+}
+$('kroOn').addEventListener('change', async e => { try { KRO = await studio.kronos.save({ on: e.target.value === 'on' }); renderKronos(); } catch (err) { toast(err.message); } });
+$('kroForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const patch = { url: $('kroUrl').value };
+  if ($('kroKey').value.trim()) patch.key = $('kroKey').value;
+  try { KRO = await studio.kronos.save(patch); $('kroKey').value = ''; renderKronos(); toast(patch.key ? 'Saved. Redmoon is checking Kronos with the new key.' : 'Saved.'); } catch (err) { toast(err.message); }
+});
+$('kroCheck').addEventListener('click', async () => {
+  const b = $('kroCheck'); b.disabled = true; $('kroStatus').textContent = 'Checking Kronos.';
+  try { KRO = await studio.kronos.check(); renderKronos(); } catch (err) { toast(err.message); } finally { b.disabled = false; }
+});
+studio.kronos.onChange(v => {
+  const before = KRO; KRO = v;
+  if (S.page === 'settings') renderKronos();
+  const taken = v?.jobs.find(j => j.active && !before?.jobs.find(b => b.key === j.key && b.round === j.round && b.status === j.status));
+  if (taken && taken.status === 'making') { toast(`Kronos: started "${taken.title}" for ${taken.company}${taken.round > 1 ? `, round ${taken.round}` : ''}.`); loadClients(); }
+  const sent = v?.jobs.find(j => j.status === 'delivered' && before?.jobs.find(b => b.key === j.key && b.status !== 'delivered'));
+  if (sent) toast(`Kronos: "${sent.title}" was delivered. Kronos is checking it.`);
+});
+studio.kronos.onUpload(u => { if (u.slug === S.slug) $('pageSub').textContent = `Sending to Kronos: ${u.pct}%`; });
 studio.connect.onActivity(e => {
   toast(e.ok ? `${cap(e.type)} from ${e.from}: ${e.summary}.` : `${cap(e.type || 'A message')} from ${e.from || 'an app'} was not applied: ${e.error}.`);
   if (S.page === 'settings') renderConnectApps();

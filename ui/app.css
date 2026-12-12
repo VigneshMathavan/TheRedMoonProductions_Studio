@@ -402,3 +402,9 @@ body[data-screen="picker"] .lights { animation: drift 26s ease-in-out infinite a
   box-shadow: 0 0 10px 2px rgba(255, 90, 80, .9); }
 .opener.loading .op-fill { opacity: 1; }
 .opener.loading .op-line { opacity: .35; }
+
+/* Kronos Digital panel: address and key side by side, Save on the baseline of the inputs */
+.kro-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; }
+.kro-form .field small { font-size: 12.5px; color: var(--ink-2); }
+.kro-form .btn { margin-bottom: 22px; }
+@media (max-width: 760px) { .kro-form { grid-template-columns: 1fr; } .kro-form .btn { margin-bottom: 0; justify-self: start; } }

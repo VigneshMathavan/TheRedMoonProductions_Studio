@@ -153,6 +153,20 @@
             <select id="modelSel" aria-label="Claude model"><option value="">Default for your plan</option><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></div>
           <div class="row"><div class="row-text"><b>Account</b><small id="acctText"></small></div><button class="btn" type="button" id="resignBtn">Sign In Again</button></div>
         </section>
+        <section class="panel" aria-labelledby="kroTitle">
+          <h2 id="kroTitle">Kronos Digital</h2>
+          <p class="quiet">Kronos writes a production script for each reel and video it plans. When this is on, Redmoon takes the most urgent one, makes it with Claude from start to finish with no one approving the steps, checks the file against Kronos's spec and sends it back. Kronos checks it and, if it fails, sends it back here with timed fixes.</p>
+          <div class="row"><div class="row-text"><b>Take work from Kronos</b><small id="kroStatus" role="status"></small></div>
+            <div class="row-side"><button class="btn" type="button" id="kroCheck">Check now</button>
+            <select id="kroOn" aria-label="Take work from Kronos"><option value="on">On</option><option value="off">Off</option></select></div></div>
+          <form class="row kro-form" id="kroForm">
+            <label class="field"><span class="field-label">Kronos address</span><input id="kroUrl" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:4318"><small class="quiet">On this PC: http://127.0.0.1:4318. On another PC: that PC's address, once Kronos is set to accept it.</small></label>
+            <label class="field"><span class="field-label">Redmoon key</span><input id="kroKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key from Kronos"><small class="quiet" id="kroKeyHint">In Kronos: Automation, Redmoon, Copy the key. It is stored encrypted on this PC.</small></label>
+            <button class="btn" type="submit" id="kroSave">Save</button>
+          </form>
+          <div class="row"><div class="row-text"><b>Start new work at once (optional)</b><small>When Kronos runs on this PC, enter <span class="path" id="kroHook"></span> in Kronos under Automation, Redmoon, "Tell Redmoon about new work". Without it, Redmoon checks every minute.</small></div></div>
+          <div id="kroJobs"></div>
+        </section>
         <section class="panel">
           <h2>Connected apps</h2>
           <p class="quiet">Other apps on this PC can send a video its script, notes or an approval. An approval passes the same Motion Design step as the Approve button, and only the step the video is at.</p>

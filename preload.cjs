@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('studio', {
   },
   revealData: () => call('data:reveal'),
   update: { check: o => call('update:check', o), download: () => call('update:download'), apply: file => call('update:apply', file), onProgress: on('update:progress') },
+  kronos: { view: () => call('kronos:view'), save: patch => call('kronos:save', patch), check: () => call('kronos:check'), onChange: on('kronos:changed'), onUpload: on('kronos:upload') },
   connect: { info: () => call('connect:info'), reveal: () => call('connect:reveal'), onActivity: on('connect:activity') },
   tools: { list: () => call('tools:list'), install: id => call('tools:install', id), cancel: id => call('tools:cancel', id), onProgress: on('tools:progress') },
 });
