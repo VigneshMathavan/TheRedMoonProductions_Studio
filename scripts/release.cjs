@@ -30,11 +30,15 @@ const SEVEN = require.resolve('7zip-bin').replace(/index\.js$/, '') + 'win\\x64\
 const run = (cmd, args, o = {}) => execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...o });
 const out = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8' }).trim();
 const step = s => console.log(`\n- ${s}`);
+// gh by name, or where winget puts it (a terminal opened before installing it does not have it on PATH yet)
+const GH = (() => { try { execFileSync('gh', ['--version'], { stdio: 'ignore' }); return 'gh'; } catch {
+  const f = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'GitHub CLI', 'gh.exe'); return fs.existsSync(f) ? f : null; } })();
 const sha256 = f => new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(f).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
 
 (async () => {
   if (!FEED) {
-    try { out('gh', ['--version']); } catch { throw new Error('The GitHub CLI (gh) is needed to publish. Install it with: winget install GitHub.cli, then run: gh auth login'); }
+    if (!GH) throw new Error('The GitHub CLI (gh) is needed to publish. Install it with: winget install GitHub.cli, then run: gh auth login');
+    try { execFileSync(GH, ['auth', 'status'], { stdio: 'ignore' }); } catch { throw new Error('Sign the GitHub CLI in first: gh auth login'); }
     if (out('git', ['status', '--porcelain'])) throw new Error('Commit your changes first; a release is made from a clean working tree.');
     if (out('git', ['tag', '--list', tag])) throw new Error(`${tag} already exists. Raise the version first: npm version patch --no-git-tag-version`);
   }
@@ -112,6 +116,6 @@ $sig = $rsa.SignData([IO.File]::ReadAllBytes($env:MAN), [Security.Cryptography.H
   run('git', ['push', 'origin', tag]);
   const notesFile = path.join(OUT, 'notes.md');
   fs.writeFileSync(notesFile, (notes || 'Maintenance release.') + `\n\nInstalled copies update themselves on their next start.${fullFile ? `\nNew PCs: download ${path.basename(fullFile)}.` : `\nNew PCs: install ${full.version} from its release; it updates itself to ${version} on first start.`}\n`);
-  run('gh', ['release', 'create', tag, ...files, '--repo', REPO, '--title', `Redmoon Motion Studio ${version}`, '--notes-file', notesFile]);
+  run(GH, ['release', 'create', tag, ...files, '--repo', REPO, '--title', `Redmoon Motion Studio ${version}`, '--notes-file', notesFile]);
   console.log(`\nPublished: https://github.com/${REPO}/releases/tag/${tag}`);
 })().catch(e => { console.error('\nRelease stopped: ' + e.message); process.exit(1); });
