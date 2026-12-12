@@ -18,6 +18,9 @@
 //   --upload-only     upload what is already in dist/release-<version> (when a release built fine but the upload broke)
 //   --feed <folder>   write the release into a local folder instead of GitHub (for trying updates out)
 //   --skip-build      reuse dist/win-unpacked as it is
+//   --full            build a new full installer even when the bundled tools did not change
+//   --add-full        add a full installer to the version that is already published (npm run release:add-full):
+//                     builds it without a token, then uploads it and the re-signed update.json when GH_TOKEN is set
 //   --notes-file <f>  release notes (default: release-notes.md if present, else the commit subjects since the last tag)
 const fs = require('node:fs');
 const path = require('node:path');
@@ -106,6 +109,7 @@ async function publish(files, notesText) {
 }
 
 (async () => {
+  if (has('--add-full')) return addFull();
   if (!FEED) {
     if (!process.env.GH_TOKEN) throw new Error(`Set GH_TOKEN to a GitHub token that can write to github.com/${REPO} first:  $env:GH_TOKEN = '<token>'`);
     if (!UPLOAD_ONLY) {
@@ -136,7 +140,7 @@ async function publish(files, notesText) {
   const url = name => FEED ? name : `https://github.com/${REPO}/releases/download/${tag}/${name}`;
 
   let full, fullFile = null;
-  if (prev && prev.base === base && prev.full) {
+  if (prev && prev.base === base && prev.full && !has('--full')) {
     step(`bundled tools unchanged since ${prev.full.version}: reusing that full installer`);
     full = prev.full;
   } else {
@@ -164,16 +168,7 @@ async function publish(files, notesText) {
     app: { url: url(appName), size: fs.statSync(appFile).size, sha256: await sha256(appFile) }, full };
   const manFile = path.join(OUT, 'update.json');
   fs.writeFileSync(manFile, JSON.stringify(manifest, null, 2));
-  const ps = `$c = Get-ChildItem Cert:\\CurrentUser\\My -CodeSigningCert | Where-Object Subject -like 'CN=Apex Digital Systems*' | Sort-Object NotAfter -Descending | Select-Object -First 1
-if (-not $c) { throw 'No Apex Digital Systems code-signing certificate on this PC' }
-$rsa = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($c)
-$sig = $rsa.SignData([IO.File]::ReadAllBytes($env:MAN), [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)
-[IO.File]::WriteAllText($env:MAN + '.sig', [Convert]::ToBase64String($sig))`;
-  run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { env: { ...process.env, MAN: manFile } });
-  // check it the way the app will, with the public certificate that ships inside the app
-  const key = new crypto.X509Certificate(fs.readFileSync(path.join(ROOT, 'build', 'apex-digital-systems.cer'))).publicKey;
-  if (!crypto.verify('sha256', fs.readFileSync(manFile), key, Buffer.from(fs.readFileSync(manFile + '.sig', 'utf8'), 'base64'))) throw new Error('The update.json signature does not verify');
-  console.log('  signature verified with the public certificate');
+  signManifest(manFile);
 
   const files = [manFile, manFile + '.sig', appFile, ...(fullFile ? [fullFile] : [])];
   if (FEED) {
@@ -205,4 +200,66 @@ async function finishUpload() {
   if (await sha256(path.join(OUT, `Redmoon-Motion-Studio-${version}-app.7z`)) !== m.app.sha256) throw new Error('The app update does not match update.json. Run "npm run release" again.');
   await publish(files, fs.readFileSync(path.join(OUT, 'notes.md'), 'utf8'));
   console.log(`\nPublished: https://github.com/${REPO}/releases/tag/${tag}\nInstalled copies offer it on their next start.`);
+}
+
+/** Signs update.json with the Apex Digital Systems key and checks it the way the app will. */
+function signManifest(manFile) {
+  const ps = `$c = Get-ChildItem Cert:\\CurrentUser\\My -CodeSigningCert | Where-Object Subject -like 'CN=Apex Digital Systems*' | Sort-Object NotAfter -Descending | Select-Object -First 1
+if (-not $c) { throw 'No Apex Digital Systems code-signing certificate on this PC' }
+$rsa = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($c)
+$sig = $rsa.SignData([IO.File]::ReadAllBytes($env:MAN), [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+[IO.File]::WriteAllText($env:MAN + '.sig', [Convert]::ToBase64String($sig))`;
+  run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { env: { ...process.env, MAN: manFile } });
+  // check it the way the app will, with the public certificate that ships inside the app
+  const key = new crypto.X509Certificate(fs.readFileSync(path.join(ROOT, 'build', 'apex-digital-systems.cer'))).publicKey;
+  if (!crypto.verify('sha256', fs.readFileSync(manFile), key, Buffer.from(fs.readFileSync(manFile + '.sig', 'utf8'), 'base64'))) throw new Error('The update.json signature does not verify');
+  console.log('  signature verified with the public certificate');
+}
+
+/** Adds a full installer to an already published version: builds it (no token needed), points update.json at it,
+ *  re-signs that, then uploads the installer and swaps update.json and its signature on the release. */
+async function addFull() {
+  const manFile = path.join(OUT, 'update.json');
+  if (!fs.existsSync(manFile)) throw new Error(`dist/release-${version} has no update.json. Publish ${version} first with "npm run release".`);
+  const m = JSON.parse(fs.readFileSync(manFile, 'utf8'));
+  if (m.version !== version) throw new Error(`update.json is for ${m.version}, not ${version}.`);
+  const name = `Redmoon-Motion-Studio-Setup-${version}.exe`, fullFile = path.join(OUT, name);
+  if (m.full && m.full.version === version && fs.existsSync(fullFile)) {
+    step(`${name} is already built`);
+    if (await sha256(fullFile) !== m.full.sha256) throw new Error(`${name} does not match update.json. Delete it and run again.`);
+  } else {
+    step(`full installer for ${version}`);
+    run(process.execPath, [path.join(__dirname, 'build-setup.cjs'), '--sign', '--out', fullFile]);
+    if (!fs.existsSync(fullFile)) throw new Error(`${name} was not written. Nothing was changed on GitHub.`);
+    const base = require('./base-id.cjs').baseId(UNPACKED);
+    if (base !== m.base) throw new Error(`This build's base (${base}) is not the base ${version} was published with (${m.base}). dist/win-unpacked changed since the release; publish a new version instead.`);
+    m.full = { url: `https://github.com/${REPO}/releases/download/${tag}/${name}`, size: fs.statSync(fullFile).size, sha256: await sha256(fullFile), version };
+    fs.writeFileSync(manFile, JSON.stringify(m, null, 2));
+    step('update.json now points new PCs at this installer; signing it again');
+    signManifest(manFile);
+    fs.writeFileSync(path.join(OUT, 'notes.md'), (m.notes || 'Maintenance release.') + `\n\nInstalled copies update themselves on their next start.\nNew PCs: download ${name}.\n`);
+  }
+  if (!process.env.GH_TOKEN) { console.log(`\nBuilt ${fullFile}\nTo upload it, set GH_TOKEN and run "npm run release:add-full" again (it will not build twice).`); return; }
+
+  step(`adding it to ${tag} on github.com/${REPO}`);
+  const r = await gh(`${API}/releases/tags/${tag}`);
+  const rel = await r.json();
+  if (!r.ok || !rel.id) throw new Error(`${tag} was not found on GitHub (${rel.message || r.status}).`);
+  if (rel.draft) throw new Error(`${tag} is still a draft. Run "npm run release:finish" first.`);
+  const asset = n => rel.assets.find(a => a.name === n);
+  const drop = async n => { const a = asset(n); if (a) { const d = await gh(`${API}/releases/assets/${a.id}`, { method: 'DELETE' }); if (!d.ok) throw new Error(`Could not remove the old ${n} (GitHub answered ${d.status}).`); } };
+  const put = async f => {
+    console.log(`  uploading ${path.basename(f)}`);
+    let up;
+    for (let i = 0; i < 2; i++) { try { up = await uploadAsset(rel.id, f); break; } catch (e) { if (i) throw e; console.log(`  connection problem (${e.code || e.message}); trying again`); } }
+    if (up.json.size !== fs.statSync(f).size) throw new Error(`"${path.basename(f)}" did not upload fully (${up.json.message || up.status}). Run "npm run release:add-full" again.`);
+  };
+  // the installer goes up first, so update.json never names a file that is not there yet
+  if (asset(name)?.size === fs.statSync(fullFile).size) console.log(`  ${name} is already on the release`);
+  else { await drop(name); await put(fullFile); }
+  await drop('update.json'); await drop('update.json.sig');
+  await put(manFile); await put(manFile + '.sig');
+  const body = await gh(`${API}/releases/${rel.id}`, { method: 'PATCH', body: JSON.stringify({ body: fs.readFileSync(path.join(OUT, 'notes.md'), 'utf8') }) });
+  if (!body.ok) console.log(`  note: the release text was not updated (GitHub answered ${body.status})`);
+  console.log(`\nDone: https://github.com/${REPO}/releases/tag/${tag}\nNew PCs now download ${name}.`);
 }
