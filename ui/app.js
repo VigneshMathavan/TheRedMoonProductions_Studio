@@ -573,7 +573,7 @@ function renderKronos(k = KRO) {
   if (document.activeElement !== $('kroUrl')) $('kroUrl').value = k.url;
   $('kroKey').placeholder = k.hasKey ? 'A key is saved. Paste a new one to replace it' : 'Paste the key from Kronos';
   const st = $('kroStatus'); st.textContent = kronosStatusText(k); st.classList.toggle('err', k.on && !['ok', 'checking'].includes(k.status?.state));
-  $('kroHook').textContent = k.hook;
+  $('kroHook').textContent = k.hook; $('kroHookFw').hidden = !k.remote;
   const box = $('kroJobs'); box.replaceChildren();
   if (!k.jobs.length) { box.append(el('div', { class: 'row' }, el('div', { class: 'row-text' }, el('b', { text: 'No Kronos work yet' }), el('small', { text: k.on ? 'Pieces appear here when Redmoon takes them, with each step until Kronos has the video.' : 'Turn this on and add the key to start taking work.' })))); return; }
   for (const j of k.jobs) {

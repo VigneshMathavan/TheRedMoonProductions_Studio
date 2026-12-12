@@ -55,7 +55,13 @@ What happens, with no one approving steps (Kronos's quality check and client app
 6. If Claude cannot finish a step three times, or the file still misses the spec, Kronos is told the piece could not be made
    (it shows as "needs you" there). If the app closes mid-job, it carries on from the same step when it opens again.
 
-Uploads work across the network, so Redmoon on another PC only needs Kronos's address, once Kronos accepts connections from it.
+**Kronos on another PC:** in Kronos turn on Automation > Redmoon > "Let Redmoon on another PC connect" (restart Kronos once after
+updating it), allow it on Private networks when Windows Firewall asks, then put the address it shows (`http://<that PC's IP>:4320`)
+in Redmoon. Videos go by upload, so nothing else is shared. For the optional webhook, Redmoon then listens on this PC's network
+address too (Settings shows it) and Windows Firewall asks once on this PC.
+
+A refused key stops the checks until a new key is saved or Check now is pressed, because Kronos locks a PC out for 10 minutes
+after 10 wrong keys.
 
 ## Updates
 

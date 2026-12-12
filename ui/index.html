@@ -160,11 +160,11 @@
             <div class="row-side"><button class="btn" type="button" id="kroCheck">Check now</button>
             <select id="kroOn" aria-label="Take work from Kronos"><option value="on">On</option><option value="off">Off</option></select></div></div>
           <form class="row kro-form" id="kroForm">
-            <label class="field"><span class="field-label">Kronos address</span><input id="kroUrl" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:4318"><small class="quiet">On this PC: http://127.0.0.1:4318. On another PC: that PC's address, once Kronos is set to accept it.</small></label>
+            <label class="field"><span class="field-label">Kronos address</span><input id="kroUrl" inputmode="url" spellcheck="false" placeholder="http://127.0.0.1:4318"><small class="quiet">On this PC: http://127.0.0.1:4318. On another PC: the address Kronos shows under Automation, Redmoon, "Let Redmoon on another PC connect" (port 4320).</small></label>
             <label class="field"><span class="field-label">Redmoon key</span><input id="kroKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key from Kronos"><small class="quiet" id="kroKeyHint">In Kronos: Automation, Redmoon, Copy the key. It is stored encrypted on this PC.</small></label>
             <button class="btn" type="submit" id="kroSave">Save</button>
           </form>
-          <div class="row"><div class="row-text"><b>Start new work at once (optional)</b><small>When Kronos runs on this PC, enter <span class="path" id="kroHook"></span> in Kronos under Automation, Redmoon, "Tell Redmoon about new work". Without it, Redmoon checks every minute.</small></div></div>
+          <div class="row"><div class="row-text"><b>Start new work at once (optional)</b><small>Enter <span class="path" id="kroHook"></span> in Kronos under Automation, Redmoon, "Tell Redmoon about new work". Without it, Redmoon checks every minute.<span id="kroHookFw" hidden> The first time, Windows Firewall on this PC asks to allow Redmoon: choose Private networks.</span></small></div></div>
           <div id="kroJobs"></div>
         </section>
         <section class="panel">

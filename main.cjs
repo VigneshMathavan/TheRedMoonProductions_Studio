@@ -227,7 +227,7 @@ function logNote(slug, text) { const e = { role: 'note', text }; projects.append
 // ---------------------------------------------------------------- Kronos Digital (see lib/kronos.cjs)
 handle('kronos:view', () => kronos.view());
 handle('kronos:save', patch => kronos.saveConf(patch));
-handle('kronos:check', async () => { await kronos.poll(); return kronos.view(); });
+handle('kronos:check', async () => { await kronos.poll({ manual: true }); return kronos.view(); });
 
 // ---------------------------------------------------------------- connected apps (see lib/connect.cjs)
 const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
