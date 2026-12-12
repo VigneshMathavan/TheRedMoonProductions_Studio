@@ -2,13 +2,20 @@
 //
 //   1. set the new version:            npm version patch --no-git-tag-version   (or minor / major)
 //   2. write what changed (optional):  release-notes.md, one line per change
-//   3. publish:                        npm run release
+//   3. publish:                        $env:GH_TOKEN = '<token>'; npm run release
 //
 // What it does: packages the app, stamps its base, makes the small app update (resources/app + engine), builds and
 // signs the full installer only when the base changed since the last release (otherwise the release points to the
 // last full installer, and new installs update themselves on first start), writes update.json and signs it with the
-// Apex Digital Systems key, commits nothing, then pushes the branch, tags v<version> and creates the release with gh.
+// Apex Digital Systems key, commits nothing, pushes the code and tags v<version>, then uploads the release to the
+// releases repository (lib/updater-repo.json), the same way Zoro Gaming does: one hidden draft, every file checked
+// after upload, made public only when all of them are there, so installed copies never see a half-finished update.
 //
+// Uploading needs a GitHub token in the GH_TOKEN environment variable with "Contents: Read and write" on the releases
+// repository. It is read from the environment only and never written anywhere.
+//   $env:GH_TOKEN = '<token>'; npm run release
+//
+//   --upload-only     upload what is already in dist/release-<version> (when a release built fine but the upload broke)
 //   --feed <folder>   write the release into a local folder instead of GitHub (for trying updates out)
 //   --skip-build      reuse dist/win-unpacked as it is
 //   --notes-file <f>  release notes (default: release-notes.md if present, else the commit subjects since the last tag)
@@ -30,18 +37,83 @@ const SEVEN = require.resolve('7zip-bin').replace(/index\.js$/, '') + 'win\\x64\
 const run = (cmd, args, o = {}) => execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...o });
 const out = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8' }).trim();
 const step = s => console.log(`\n- ${s}`);
-// gh by name, or where winget puts it (a terminal opened before installing it does not have it on PATH yet)
-const GH = (() => { try { execFileSync('gh', ['--version'], { stdio: 'ignore' }); return 'gh'; } catch {
-  const f = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'GitHub CLI', 'gh.exe'); return fs.existsSync(f) ? f : null; } })();
+const UPLOAD_ONLY = has('--upload-only');
 const sha256 = f => new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(f).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
+
+// ---------------------------------------------------------------- GitHub (the releases repository)
+const [OWNER, NAME] = REPO.split('/');
+const API = `https://api.github.com/repos/${REPO}`;
+const auth = () => ({ Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'redmoon-motion-studio-release', 'X-GitHub-Api-Version': '2022-11-28' });
+async function gh(url, init = {}, tries = 4) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { ...init, headers: { ...auth(), ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(init.headers || {}) } });
+      if (r.status >= 500) throw new Error(`GitHub answered ${r.status}`);
+      return r;
+    } catch (e) {
+      last = e;
+      if (i < tries - 1) { console.log(`  connection problem (${e.cause?.code ?? e.message}); trying again in ${5 * (i + 1)} seconds`); await new Promise(r => setTimeout(r, 5000 * (i + 1))); }
+    }
+  }
+  throw new Error(`could not reach GitHub after ${tries} tries (${last?.cause?.code ?? last?.message})`);
+}
+/** Streams one file into a release (files here are up to 1.5 GB, so not through fetch, which would hold it all and can time out). */
+function uploadAsset(id, file) {
+  const https = require('node:https');
+  const size = fs.statSync(file).size, name = path.basename(file);
+  return new Promise((res, rej) => {
+    const req = https.request({ method: 'POST', host: 'uploads.github.com', path: `/repos/${OWNER}/${NAME}/releases/${id}/assets?name=${encodeURIComponent(name)}`,
+      headers: { ...auth(), 'Content-Type': 'application/octet-stream', 'Content-Length': size } }, r => {
+      let body = ''; r.on('data', d => { body += d; }); r.on('end', () => { try { res({ status: r.statusCode, json: JSON.parse(body) }); } catch { res({ status: r.statusCode, json: {} }); } });
+    });
+    req.on('error', rej);
+    let sent = 0, last = 0;
+    fs.createReadStream(file, { highWaterMark: 1 << 20 }).on('data', d => {
+      sent += d.length; const now = Date.now();
+      if (now - last > 2000) { last = now; process.stdout.write(`\r    ${(sent / 1048576).toFixed(0)} of ${(size / 1048576).toFixed(0)} MB`); }
+    }).on('end', () => process.stdout.write(`\r    ${(size / 1048576).toFixed(0)} of ${(size / 1048576).toFixed(0)} MB\n`)).pipe(req);
+  });
+}
+async function publish(files, notesText) {
+  const repo = await gh(API);
+  const info = await repo.json();
+  if (repo.status === 404) throw new Error(`github.com/${REPO} was not found, or the token cannot see it. Create it (public, with a README) and give the token access to it.`);
+  if (!repo.ok) throw new Error(`GitHub refused the token: ${info.message || repo.status}`);
+  if (info.private) throw new Error(`github.com/${REPO} is private, so installed copies could not download updates from it. Make it public (the code repository can stay private).`);
+  if (!info.permissions?.push) throw new Error(`The token cannot write to github.com/${REPO}. Give it "Contents: Read and write" on that repository.`);
+  if (!info.size && !(await gh(`${API}/commits?per_page=1`)).ok) throw new Error(`github.com/${REPO} is empty. Add a README on GitHub first (a release needs one commit to point at).`);
+
+  const list = await (await gh(`${API}/releases?per_page=50`)).json();
+  const mine = list.filter(r => r.tag_name === tag);
+  const live = mine.find(r => !r.draft);
+  if (live) throw new Error(live.assets.length >= files.length ? `${tag} is already published. Raise the version before releasing again.` : `${tag} is public on GitHub but incomplete. Fix it on its release page, or raise the version.`);
+  for (const d of mine) { console.log(`  removing an unfinished draft of ${tag}`); await gh(`${API}/releases/${d.id}`, { method: 'DELETE' }); }
+
+  console.log(`  creating a draft release for ${tag}`);
+  const made = await gh(`${API}/releases`, { method: 'POST', body: JSON.stringify({ tag_name: tag, name: `Redmoon Motion Studio ${version}`, body: notesText, draft: true }) });
+  const rel = await made.json();
+  if (!rel.id) throw new Error(`GitHub would not create the release: ${rel.message || made.status}`);
+  for (const f of files) {
+    console.log(`  uploading ${path.basename(f)}`);
+    let up;
+    for (let i = 0; i < 2; i++) { try { up = await uploadAsset(rel.id, f); break; } catch (e) { if (i) throw e; console.log(`  connection problem (${e.code || e.message}); trying again`); } }
+    if (up.json.size !== fs.statSync(f).size) throw new Error(`"${path.basename(f)}" did not upload fully (${up.json.message || up.status}). Run "npm run release:finish" to try again.`);
+  }
+  console.log('  all files are up; making the release public');
+  const pub = await gh(`${API}/releases/${rel.id}`, { method: 'PATCH', body: JSON.stringify({ draft: false, make_latest: 'true' }) });
+  if (!pub.ok) throw new Error(`Could not make the release public (GitHub answered ${pub.status}). Run "npm run release:finish".`);
+}
 
 (async () => {
   if (!FEED) {
-    if (!GH) throw new Error('The GitHub CLI (gh) is needed to publish. Install it with: winget install GitHub.cli, then run: gh auth login');
-    try { execFileSync(GH, ['auth', 'status'], { stdio: 'ignore' }); } catch { throw new Error('Sign the GitHub CLI in first: gh auth login'); }
-    if (out('git', ['status', '--porcelain'])) throw new Error('Commit your changes first; a release is made from a clean working tree.');
-    if (out('git', ['tag', '--list', tag])) throw new Error(`${tag} already exists. Raise the version first: npm version patch --no-git-tag-version`);
+    if (!process.env.GH_TOKEN) throw new Error(`Set GH_TOKEN to a GitHub token that can write to github.com/${REPO} first:  $env:GH_TOKEN = '<token>'`);
+    if (!UPLOAD_ONLY) {
+      if (out('git', ['status', '--porcelain'])) throw new Error('Commit your changes first; a release is made from a clean working tree.');
+      if (out('git', ['tag', '--list', tag])) throw new Error(`${tag} already exists. Raise the version first: npm version patch --no-git-tag-version`);
+    }
   }
+  if (UPLOAD_ONLY) return finishUpload();
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 
   if (!has('--skip-build')) { step('packaging the app'); run(process.execPath, [path.join(ROOT, 'node_modules', 'electron-builder', 'cli.js'), '--win', 'dir']); }
@@ -110,12 +182,24 @@ $sig = $rsa.SignData([IO.File]::ReadAllBytes($env:MAN), [Security.Cryptography.H
     return;
   }
 
-  step(`publishing ${tag} to github.com/${REPO}`);
+  fs.writeFileSync(path.join(OUT, 'notes.md'), (notes || 'Maintenance release.') + `\n\nInstalled copies update themselves on their next start.${fullFile ? `\nNew PCs: download ${path.basename(fullFile)}.` : `\nNew PCs: install ${full.version} from its release; it updates itself to ${version} on first start.`}\n`);
+
+  step('code: pushing and tagging the code repository');
   run('git', ['push', 'origin', 'HEAD']);
   run('git', ['tag', '-a', tag, '-m', `Redmoon Motion Studio ${version}`]);
   run('git', ['push', 'origin', tag]);
-  const notesFile = path.join(OUT, 'notes.md');
-  fs.writeFileSync(notesFile, (notes || 'Maintenance release.') + `\n\nInstalled copies update themselves on their next start.${fullFile ? `\nNew PCs: download ${path.basename(fullFile)}.` : `\nNew PCs: install ${full.version} from its release; it updates itself to ${version} on first start.`}\n`);
-  run(GH, ['release', 'create', tag, ...files, '--repo', REPO, '--title', `Redmoon Motion Studio ${version}`, '--notes-file', notesFile]);
-  console.log(`\nPublished: https://github.com/${REPO}/releases/tag/${tag}`);
+  await finishUpload();
 })().catch(e => { console.error('\nRelease stopped: ' + e.message); process.exit(1); });
+
+async function finishUpload() {
+  step(`publishing ${tag} to github.com/${REPO}`);
+  const files = ['update.json', 'update.json.sig', `Redmoon-Motion-Studio-${version}-app.7z`, `Redmoon-Motion-Studio-Setup-${version}.exe`]
+    .map(n => path.join(OUT, n)).filter(f => fs.existsSync(f));
+  if (files.length < 3) throw new Error(`dist/release-${version} is incomplete. Run "npm run release" to build it.`);
+  // the signed list must name exactly these files
+  const m = JSON.parse(fs.readFileSync(files[0], 'utf8'));
+  if (m.version !== version) throw new Error(`update.json is for ${m.version}, not ${version}. Run "npm run release" again.`);
+  if (await sha256(path.join(OUT, `Redmoon-Motion-Studio-${version}-app.7z`)) !== m.app.sha256) throw new Error('The app update does not match update.json. Run "npm run release" again.');
+  await publish(files, fs.readFileSync(path.join(OUT, 'notes.md'), 'utf8'));
+  console.log(`\nPublished: https://github.com/${REPO}/releases/tag/${tag}\nInstalled copies offer it on their next start.`);
+}

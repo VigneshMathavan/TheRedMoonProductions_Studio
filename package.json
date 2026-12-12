@@ -12,7 +12,8 @@
     "dist:installer": "electron-builder --win dir && node scripts/build-setup.cjs",
     "engine": "node scripts/bundle-engine.cjs",
     "dist:installer:signed": "electron-builder --win dir && node scripts/build-setup.cjs --sign",
-    "release": "node scripts/release.cjs"
+    "release": "node scripts/release.cjs",
+    "release:finish": "node scripts/release.cjs --upload-only"
   },
   "devDependencies": {
     "electron": "45.7.0",
