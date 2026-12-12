@@ -1,7 +1,7 @@
 {
   "name": "redmoon-motion-studio",
   "productName": "Redmoon Motion Studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Redmoon Motion Studio: every kind of video, made with Claude under the Motion Design skill.",
   "main": "main.cjs",
   "private": true,
