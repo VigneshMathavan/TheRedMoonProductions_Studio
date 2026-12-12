@@ -66,6 +66,8 @@ execFileSync(path.join(FW, 'csc.exe'), [
 if (process.argv.includes('--stub-only')) { console.log(stub); process.exit(0); }
 
 if (!fs.existsSync(path.join(payloadDir, 'Redmoon Motion Studio.exe'))) throw new Error(`No packaged app in ${payloadDir}. Run electron-builder first.`);
+// the app itself carries the Apex Digital Systems signature too (Explorer's file details and Windows show it)
+if (SIGN && !process.argv.includes('--reuse-archive')) { step('signing the app as Apex Digital Systems'); sign(path.join(payloadDir, 'Redmoon Motion Studio.exe')); }
 // stamp the build's base before compressing, so the installed app knows which app updates fit it
 if (!process.argv.includes('--reuse-archive')) console.log('  base ' + require('./base-id.cjs').stamp(payloadDir, version));
 let unpacked = 0;

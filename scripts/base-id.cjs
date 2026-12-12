@@ -9,6 +9,7 @@ const ROOT = path.join(__dirname, '..');
 
 function baseId(unpackedDir) {
   const h = crypto.createHash('sha256');
+  h.update('app exe signed\n');   // marks builds whose Redmoon Motion Studio.exe is signed, so they get a new full installer
   h.update('electron ' + require(path.join(ROOT, 'node_modules', 'electron', 'package.json')).version + '\n');
   for (const f of ['installer/Setup.cs', 'installer/setup.xaml', 'installer/app.manifest']) h.update(f + ' ' + crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex') + '\n');
   // the tools: every file's path and size (hashing 3 GB of contents on each build would add minutes)
