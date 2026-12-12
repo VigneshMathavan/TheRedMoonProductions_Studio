@@ -34,8 +34,8 @@ npm run pack                   # portable build in dist/win-unpacked
 
 ## Updates
 
-Installed copies check the latest release of **github.com/VigneshMathavan/redmoon-motion-studio-releases** (a public,
-releases-only repository, like Zoro Gaming's; this code repository can stay private) while the opener plays. When a
+Installed copies check the latest release of this repository (**github.com/VigneshMathavan/TheRedMoonProductions_Studio**,
+which must stay public so they can download without a password) while the opener plays. When a
 newer version is published, the opener holds on the moon, shows what changed, and **Update now** downloads it (the
 horizon line is the download bar), hands over to the installer window, and the studio reopens on the new version.
 Settings, Updates can check by hand or turn the check off.
@@ -51,7 +51,7 @@ the installer change, the release carries a new **full installer** instead (the 
 
 Needs, on the PC that publishes:
 - the Apex Digital Systems signing certificate (it is on the studio's build PC only)
-- a GitHub token with **Contents: Read and write** on `redmoon-motion-studio-releases`, set for that terminal window only
+- a GitHub token with **Contents: Read and write** on `TheRedMoonProductions_Studio`, set for that terminal window only
 
 ```powershell
 npm version patch --no-git-tag-version   # or minor / major

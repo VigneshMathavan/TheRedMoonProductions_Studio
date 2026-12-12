@@ -78,9 +78,9 @@ function uploadAsset(id, file) {
 async function publish(files, notesText) {
   const repo = await gh(API);
   const info = await repo.json();
-  if (repo.status === 404) throw new Error(`github.com/${REPO} was not found, or the token cannot see it. Create it (public, with a README) and give the token access to it.`);
+  if (repo.status === 404) throw new Error(`github.com/${REPO} was not found, or the token cannot see it. Check the name in lib/updater-repo.json and that the token has access to it.`);
   if (!repo.ok) throw new Error(`GitHub refused the token: ${info.message || repo.status}`);
-  if (info.private) throw new Error(`github.com/${REPO} is private, so installed copies could not download updates from it. Make it public (the code repository can stay private).`);
+  if (info.private) throw new Error(`github.com/${REPO} is private, so installed copies could not download updates from it. Make it public.`);
   if (!info.permissions?.push) throw new Error(`The token cannot write to github.com/${REPO}. Give it "Contents: Read and write" on that repository.`);
   if (!info.size && !(await gh(`${API}/commits?per_page=1`)).ok) throw new Error(`github.com/${REPO} is empty. Add a README on GitHub first (a release needs one commit to point at).`);
 
@@ -124,6 +124,8 @@ async function publish(files, notesText) {
   const appName = `Redmoon-Motion-Studio-${version}-app.7z`;
   const appFile = path.join(OUT, appName);
   run(SEVEN, ['a', '-t7z', '-mx=7', '-mmt=on', '-bso0', '-bsp0', appFile, 'resources\\app', 'resources\\engine'], { cwd: UNPACKED });
+  if (!fs.existsSync(appFile)) throw new Error('7-Zip finished but the app update was not written. Nothing was published.');
+  console.log(`  ${(fs.statSync(appFile).size / 1048576).toFixed(0)} MB`);
 
   // the last release, to see whether its full installer still fits this base
   let prev = null;
@@ -157,6 +159,7 @@ async function publish(files, notesText) {
   console.log(notes || '(none)');
 
   step('update.json, signed by Apex Digital Systems');
+  for (const f of [appFile, fullFile].filter(Boolean)) if (!fs.existsSync(f)) throw new Error(`${path.basename(f)} disappeared from dist/release-${version} during the build (was the folder cleaned while this ran?). Run the release again.`);
   const manifest = { version, base, published: new Date().toISOString().slice(0, 10), notes,
     app: { url: url(appName), size: fs.statSync(appFile).size, sha256: await sha256(appFile) }, full };
   const manFile = path.join(OUT, 'update.json');
